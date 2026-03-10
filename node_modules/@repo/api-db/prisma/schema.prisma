@@ -1,0 +1,55 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+model Route {
+  id        Int      @id @default(autoincrement())
+  routeCode String   @unique
+  createdAt DateTime @default(now())
+
+  routeStops RouteStop[]
+
+  @@map("routes")
+}
+
+model Stop {
+  id             Int      @id @default(autoincrement())
+  stopNameEn     String
+  stopNameSi     String?
+  normalizedName String   @unique
+  createdAt      DateTime @default(now())
+
+  routeStops RouteStop[]
+
+  @@index([normalizedName])
+  @@map("stops")
+}
+
+model RouteStop {
+  id           Int      @id @default(autoincrement())
+  routeId      Int
+  stopId       Int
+  stopSequence Int
+  fare         Decimal? @db.Decimal(6, 2)
+  createdAt    DateTime @default(now())
+
+  route Route @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  stop  Stop  @relation(fields: [stopId], references: [id])
+
+  @@unique([routeId, stopSequence])
+  @@index([routeId])
+  @@index([stopId])
+  @@map("route_stops")
+}
